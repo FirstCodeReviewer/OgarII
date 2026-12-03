@@ -223,6 +223,14 @@ class LegacyProtocol extends Protocol {
      * @param {Cell[]} del
      */
     onVisibleCellUpdate(add, upd, eat, del) {
+        const maxRemovals = 0xFFFF;
+        if (this.protocol >= 6 && del.length > maxRemovals) {
+            this.onVisibleCellUpdate(add, upd, eat, del.slice(0, maxRemovals));
+            for (let i = maxRemovals; i < del.length; i += maxRemovals)
+                this.onVisibleCellUpdate([], [], [], del.slice(i, i + maxRemovals));
+            return;
+        }
+
         const source = this.connection.player;
         const writer = new Writer();
         writer.writeUInt8(16);
